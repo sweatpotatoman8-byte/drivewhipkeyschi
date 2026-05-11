@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>drivewhip</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: white;
+  color: black;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+  color: orange;
+}
+
+input, select, button {
+  width: 100%;
+  padding: 10px;
+  margin: 5px 0;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+button {
+  background: orange;
+  color: white;
+  border: none;
+}
+
+.card {
+  background: #f2f2f2;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>drivewhip</h1>
+
+<h3>Search VIN</h3>
+<input id="search" placeholder="Last 6 VIN" oninput="search()">
+
+<div id="result"></div>
+
+<hr>
+
+<h3>Add Car</h3>
+
+<input id="wall" placeholder="Wall number (1–100+)">
+<input id="vin" placeholder="Last 6 VIN">
+<input id="year" placeholder="Year">
+<input id="make" placeholder="Make">
+<input id="model" placeholder="Model">
+
+<select id="key">
+  <option>Both Keys</option>
+  <option>Main Only</option>
+  <option>Spare Only</option>
+  <option>No Keys</option>
+</select>
+
+<button onclick="addCar()">Add</button>
+
+<hr>
+
+<div id="list"></div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("cars")) || {};
+
+function save(){
+  localStorage.setItem("cars", JSON.stringify(data));
+  render();
+}
+
+function addCar(){
+  let wall = document.getElementById("wall").value;
+  let vin = document.getElementById("vin").value;
+  let year = document.getElementById("year").value;
+  let make = document.getElementById("make").value;
+  let model = document.getElementById("model").value;
+  let key = document.getElementById("key").value;
+
+  if(!wall || !vin) return;
+
+  data[vin] = {
+    wall,
+    year,
+    make,
+    model,
+    key
+  };
+
+  save();
+
+  document.getElementById("wall").value = "";
+  document.getElementById("vin").value = "";
+  document.getElementById("year").value = "";
+  document.getElementById("make").value = "";
+  document.getElementById("model").value = "";
+}
+
+function search(){
+  let vin = document.getElementById("search").value;
+  let c = data[vin];
+
+  let res = document.getElementById("result");
+
+  if(c){
+    res.innerHTML = `
+      <div class="card">
+        Wall: ${c.wall}<br>
+        ${c.year} ${c.make} ${c.model}<br>
+        ${c.key}
+      </div>
+    `;
+  } else {
+    res.innerHTML = "";
+  }
+}
+
+function render(){
+  let out = "";
+
+  for(let vin in data){
+    let c = data[vin];
+
+    out += `
+      <div class="card">
+        ${c.wall} → ${vin}<br>
+        ${c.year} ${c.make} ${c.model}<br>
+        ${c.key}
+      </div>
+    `;
+  }
+
+  document.getElementById("list").innerHTML = out;
+}
+
+render();
+</script>
+
+</body>
+</html>
